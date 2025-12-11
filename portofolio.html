@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fathier digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* ===== ROOT VARS (WARNA HITAM & UNGU) ===== */
+        :root {
+            --hitam: #000000;
+            --hitam-muda: #111111;
+            --hitam-terang: #1a1a1a;
+            --ungu-gelap: #2d0066;
+            --ungu: #6a0dad;
+            --ungu-muda: #8a2be2;
+            --ungu-terang: #9b59b6;
+            --putih: #ffffff;
+            --abu: #cccccc;
+            --radius: 8px;
+            --shadow: 0 5px 15px rgba(106, 13, 173, 0.2);
+            --transition: 0.3s ease;
+        }
+
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--hitam);
+            color: var(--putih);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 60px 0;
+        }
+
+        /* ===== NAVBAR (fixed top) ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background-color: #1e1e1e;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .logo span {
+            color: #bb00ff;
+            text-shadow: 0 0 5px #bb00ff;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #ffffff;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-icons i:hover {
+            transform: scale(1.1);
+            color: #bb00ff;
+        }
+
+        /* ===== HAMBURGER MENU ===== */
+        .menu-toggle {
+            position: relative;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #ffffff;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: #121212;
+            transition: left 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            padding-top: 4rem;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.6);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .sidebar li {
+            padding: 1rem 0;
+            border-bottom: 1px solid #333;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .sidebar.active li {
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: calc(var(--i) * 0.05s);
+        }
+
+        .sidebar li:nth-child(1) { --i: 1; }
+        .sidebar li:nth-child(2) { --i: 2; }
+        .sidebar li:nth-child(3) { --i: 3; }
+        .sidebar li:nth-child(4) { --i: 4; }
+
+        .sidebar li a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar li a:hover {
+            color: #bb00ff;
+            padding-left: 0.5rem;
+        }
+
+        /* ===== OVERLAY ===== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding-top: 120px; /* kompensasi navbar fixed */
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)),
+                        url('logo.png');
+            background-size: cover;
+            background-position: center;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--putih);
+        }
+
+        .hero h1 span {
+            color: var(--ungu-muda);
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+            color: var(--abu);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 0 auto 2rem;
+            color: var(--abu);
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: var(--ungu);
+            color: var(--putih);
+            border: none;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--ungu-muda);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        /* ===== PROJECTS ===== */
+        .projects {
+            background: var(--hitam);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: var(--hitam-terang);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--ungu-gelap);
+            transition: var(--transition);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--ungu);
+            box-shadow: var(--shadow);
+        }
+
+        .project-img {
+            height: 200px;
+            overflow: hidden;
+            background: var(--hitam-muda);
+        }
+
+        .project-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .project-card:hover .project-img img {
+            transform: scale(1.05);
+        }
+
+        .project-content {
+            padding: 1.5rem;
+        }
+
+        .project-content h3 {
+            color: var(--ungu-terang);
+            margin-bottom: 0.8rem;
+        }
+
+        .project-content p {
+            color: var(--abu);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== JENIS PRODUK + WHATSAPP BUTTON ===== */
+        .product-section {
+            background: var(--hitam-terang);
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .product-types {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .type {
+            background: rgba(106, 13, 173, 0.15);
+            color: var(--ungu-terang);
+            padding: 14px 24px;
+            border-radius: var(--radius);
+            border: 1px solid var(--ungu-gelap);
+            font-weight: 500;
+            min-width: 160px;
+            transition: var(--transition);
+        }
+
+        .type:hover {
+            background: rgba(138, 43, 226, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .contact-button {
+            margin-top: 20px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--hitam);
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--ungu-gelap);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--hitam-terang);
+            border: 1px solid var(--ungu-gelap);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ungu-terang);
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            background: var(--ungu);
+            color: var(--putih);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: var(--abu);
+            font-size: 0.9rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .logo { font-size: 1.2rem; }
+            .sidebar { width: 280px; }
+            .hero { padding-top: 110px; }
+            .hero h1 { font-size: 2.5rem; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .product-types { flex-direction: row; }
+            .type { min-width: 140px; font-size: 0.95rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">fathier <span>digital</span></div>
+        <div class="nav-icons">
+            <i class="fas fa-cog" id="settings"></i>
+            <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+     <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="portofolio.html">Portfolio</a></li>
+            <li><a href="kontak.html">Contact</a></li>
+        </ul>
+    </div>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Halo, Saya <span>fathier</span></h1>
+            <h2>Penjual Produk Digital</h2>
+            <p>Saya menyediakan template, aset kreatif, dan solusi digital siap pakai yang membantu Anda menghemat waktu dan meningkatkan produktivitas.</p>
+            <a href="#products" class="btn">Lihat Produk</a>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="projects" id="products">
+        <div class="container">
+            <h2 class="section-title">Produk Unggulan</h2>
+            <p style="color: var(--abu); margin-bottom: 2rem; text-align: center;">Produk digital praktis & berkualitas tinggi</p>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"  alt="Template Canva">
+                    </div>
+                    <div class="project-content">
+                        <h3>Template Canva Premium</h3>
+                        <p>Koleksi 50+ template Canva siap edit untuk media sosial, presentasi, dan bisnis online.</p>
+                        <p style="color: var(--ungu); font-weight: 500;">Canva • Editable • Lifetime Access</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="ebook.jpg" alt="Digital Product">
+                    </div>
+                    <div class="project-content">
+                        <h3>Paket E-book Digital</h3>
+                        <p>E-book panduan lengkap: mulai dari desain, pemasaran, hingga cara jual produk digital.</p>
+                        <p style="color: var(--ungu); font-weight: 500;">PDF • Printable • Lifetime Access</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Jenis Produk + WhatsApp Button -->
+    <section class="product-section">
+        <div class="container">
+            <h2 class="section-title">Jenis Produk Saya</h2>
+            <div class="product-types">
+                <div class="type">Template Canva</div>
+                <div class="type">Aset Desain (PNG/SVG)</div>
+                <div class="type">Digital Planner</div>
+            </div>
+            <div class="contact-button">
+                <a href="https://wa.me/6285767510188" class="btn" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Hubungi via WhatsApp
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div style="font-size: 2rem; margin-bottom: 1rem; color: var(--ungu-muda);">fathier <span style="color: var(--ungu);">digital</span></div>
+            <div class="social-links">
+                <a href="https://wa.me/6285767510188" class="social-link" target="_blank" title="WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+                <a href="https://instagram.com/achmadpateh" class="social-link" target="_blank" title="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://www.tiktok.com/@achmadpateh" class="social-link" target="_blank" title="TikTok">
+                    <i class="fab fa-tiktok"></i>
+                </a>
+                <a href="mailto:ketupatsambal27@gmail.com" class="social-link" title="Email">
+                    <i class="far fa-envelope"></i>
+                </a>
+            </div>
+            <p class="copyright">&copy; 2025 fathier digital. Semua produk dilindungi hak cipta.</p>
+        </div>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        // Toggle sidebar
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        // Tutup sidebar saat klik overlay
+        overlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Tutup saat klik menu item
+        document.querySelectorAll('.sidebar li a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

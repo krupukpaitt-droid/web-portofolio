@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>fathier digital</title>
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        :root {
+            --primary-black: #121212;
+            --secondary-black: #1e1e1e;
+            --accent-purple: #bb00ff;
+            --accent-light: #d19cff;
+            --text-light: #ffffff;
+            --text-gray: #cccccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-black);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR HEADER ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background-color: var(--secondary-black);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .logo span {
+            color: var(--accent-purple);
+            text-shadow: 0 0 5px var(--accent-purple);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: transform 0.2s ease;
+        }
+
+        .nav-icons i:hover {
+            transform: scale(1.1);
+            color: var(--accent-purple);
+        }
+
+        /* ===== HAMBURGER & SIDEBAR ===== */
+        .menu-toggle {
+            position: relative;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: var(--text-light);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: var(--primary-black);
+            transition: left 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            padding-top: 4rem;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.6);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .sidebar li {
+            padding: 1rem 0;
+            border-bottom: 1px solid #333;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .sidebar.active li {
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: calc(var(--i) * 0.05s);
+        }
+
+        .sidebar li:nth-child(1) { --i: 1; }
+        .sidebar li:nth-child(2) { --i: 2; }
+        .sidebar li:nth-child(3) { --i: 3; }
+        .sidebar li:nth-child(4) { --i: 4; }
+
+        .sidebar li a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar li a:hover {
+            color: var(--accent-purple);
+            padding-left: 0.5rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== LOADER ===== */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.5s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-circle {
+            width: 80px;
+            height: 80px;
+            border: 3px solid transparent;
+            border-top: 3px solid var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-header {
+            padding: 120px 0 40px; /* extra top padding to avoid navbar overlap */
+            text-align: center;
+            border-bottom: 1px solid #333;
+            margin-bottom: 60px;
+        }
+
+        .header-title {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.8s 0.3s forwards;
+        }
+
+        .header-subtitle {
+            color: var(--text-gray);
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s 0.5s forwards;
+        }
+
+        /* ===== HERO & OTHER SECTIONS ===== */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 80px;
+        }
+
+        .hero-image {
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideInLeft 1s 0.8s forwards;
+        }
+
+        .profile-img {
+            width: 100%;
+            max-width: 450px;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 20px;
+            filter: grayscale(30%);
+            transition: all 0.5s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-img:hover {
+            filter: grayscale(0%);
+            transform: scale(1.02);
+        }
+
+        .hero-content {
+            opacity: 0;
+            transform: translateX(50px);
+            animation: slideInRight 1s 0.8s forwards;
+        }
+
+        .typing-container {
+            margin-bottom: 30px;
+            min-height: 120px;
+        }
+
+        .typing-text {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent-light);
+            line-height: 1.3;
+            display: inline-block;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--accent-purple);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            height: 2.8rem;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero-text {
+            color: var(--text-gray);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1s 2s forwards;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 25px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .stat-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px rgba(187, 0, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .section {
+            margin-bottom: 80px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 15px;
+            color: var(--accent-light);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(to right, var(--accent-purple), #ffd700);
+            border-radius: 2px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .skill-category {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .skill-category:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-5px);
+        }
+
+        .skill-category h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .skill-category h3 i {
+            color: var(--accent-purple);
+        }
+
+        .skill-bar {
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-light));
+            border-radius: 3px;
+            width: 0;
+            transition: width 1.5s ease;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-purple), transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 80px;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.8s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            border: 4px solid var(--primary-black);
+            box-shadow: 0 0 0 3px var(--accent-purple);
+        }
+
+        .timeline-content {
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--accent-purple);
+            transform: translateX(10px);
+        }
+
+        .timeline-date {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(187, 0, 255, 0.1);
+            color: var(--accent-purple);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .timeline-content h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--accent-light);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 50px 0;
+            border-top: 1px solid #333;
+            margin-top: 100px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 1px solid #333;
+        }
+
+        .social-link:hover {
+            background: var(--accent-purple);
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+        }
+
+        .copyright {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero { grid-template-columns: 1fr; gap: 40px; }
+            .hero-image { text-align: center; }
+            .profile-img { max-width: 350px; height: 350px; }
+            .typing-text { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .logo { font-size: 1.2rem; }
+            .sidebar { width: 280px; }
+            .header-title { font-size: 2.5rem; }
+            .stats { grid-template-columns: 1fr; }
+            .section-title { font-size: 2rem; }
+            .typing-text { font-size: 1.8rem; }
+            .cursor { height: 2.2rem; }
+            .main-header { padding: 100px 0 30px; }
+        }
+
+        @media (max-width: 480px) {
+            .header-title { font-size: 2rem; }
+            .profile-img { max-width: 280px; height: 280px; }
+            .typing-text { font-size: 1.5rem; }
+            .cursor { height: 1.8rem; }
+            .main-header { padding: 90px 0 20px; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar Tetap -->
+    <nav class="navbar">
+        <div class="logo">fathier <span>digital</span></div>
+        <div class="nav-icons">
+            <i class="fas fa-cog" id="settings"></i>
+            <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="portofolio.html">Portfolio</a></li>
+            <li><a href="kontak.html">Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-circle"></div>
+    </div>
+
+    <!-- Konten Utama -->
+    <header class="main-header">
+        <div class="container">
+            <h1 class="header-title">fathier digital</h1>
+            <p class="header-subtitle">Penjual Produk Digital yang mungkin anda butuhkan</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-image">
+                <img src="foto2.jpg" alt="fathier" class="profile-img">
+            </div>
+            <div class="hero-content">
+                <div class="typing-container">
+                    <div class="typing-text" id="typingText1"></div>
+                    <div class="typing-text" id="typingText2" style="margin-top: 10px;"></div>
+                    <span class="cursor"></span>
+                </div>
+                <p class="hero-text">
+                    Saya adalah penjual produk digital yang berfokus pada kualitas dan kebutuhan pelanggan.
+                    Produk saya mencakup template, aset kreatif, dan solusi digital siap pakai.
+                </p>
+                <p class="hero-text">
+                    Tujuan saya adalah membantu Anda menghemat waktu dan meningkatkan produktivitas melalui produk digital yang praktis dan inovatif.
+                </p>
+
+                <div class="stats">
+                    <div class="stat-item" data-delay="0">
+                        <div class="stat-number">25+</div>
+                        <div class="stat-label">Produk Digital</div>
+                    </div>
+                    <div class="stat-item" data-delay="0.1">
+                        <div class="stat-number">60+</div>
+                        <div class="stat-label">Pelanggan Puas</div>
+                    </div>
+                    <div class="stat-item" data-delay="0.2">
+                        <div class="stat-number">2+</div>
+                        <div class="stat-label">Tahun Pengalaman</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="skills">
+            <h2 class="section-title">Keahlian & Produk</h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3><i class="fas fa-laptop-code"></i> Template Digital</h3>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>Template Canva</span>
+                            <span>98%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="98"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>Template PowerPoint</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="95"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <h3><i class="fas fa-box-open"></i> Produk Kreatif</h3>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>Aset Desain (PNG, SVG)</span>
+                            <span>96%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="96"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>E-book & Panduan</span>
+                            <span>90%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="90"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="experience">
+            <h2 class="section-title">Perjalanan Digital</h2>
+            <div class="timeline">
+                <div class="timeline-item" data-delay="0">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-date">2023 - 2024</span>
+                        <h3>Pengembang Produk Digital</h3>
+                        <p><strong>Self-Employed</strong></p>
+                        <p>Membuat dan menjual berbagai produk digital di platform seperti Lynk.id dan marketplace kreatif.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item" data-delay="0.1">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-date">2024 - 2025</span>
+                        <h3>Desainer Grafis Freelance</h3>
+                        <p><strong>Klien Lokal & Internasional</strong></p>
+                        <p>Merancang identitas visual, poster, dan materi promosi digital.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="social-links">
+                <a href="https://wa.me/6285767510188" class="social-link" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://instagram.com/achmadpateh" class="social-link" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@kentut_berdahak172?_r=1&_t=ZS-925vSaRFxai" class="social-link" target="_blank"><i class="fab fa-tiktok"></i></a>
+                <a href="mailto:ketupatsambal27@gmail.com" class="social-link"><i class="far fa-envelope"></i></a>
+            </div>
+            <p class="copyright">&copy; 2025 fathier digital. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sidebar Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        document.querySelectorAll('.sidebar li a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Loader & Typing Animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                startTypingAnimation();
+            }, 1000);
+        });
+
+        function startTypingAnimation() {
+            const text1 = "Produk Digital";
+            const text2 = "Berkualitas";
+            const typingText1 = document.getElementById('typingText1');
+            const typingText2 = document.getElementById('typingText2');
+
+            let index1 = 0, index2 = 0;
+
+            function typeFirstLine() {
+                if (index1 < text1.length) {
+                    typingText1.textContent += text1.charAt(index1++);
+                    setTimeout(typeFirstLine, 100);
+                } else {
+                    setTimeout(typeSecondLine, 300);
+                }
+            }
+
+            function typeSecondLine() {
+                if (index2 < text2.length) {
+                    typingText2.textContent += text2.charAt(index2++);
+                    setTimeout(typeSecondLine, 100);
+                }
+            }
+
+            setTimeout(typeFirstLine, 500);
+        }
+
+        // Scroll Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    if (entry.target.classList.contains('section')) {
+                        entry.target.classList.add('visible');
+                        if (entry.target.id === 'skills') {
+                            entry.target.querySelectorAll('.skill-progress').forEach(bar => {
+                                const w = bar.getAttribute('data-width');
+                                setTimeout(() => bar.style.width = `${w}%`, 300);
+                            });
+                        }
+                    }
+                    if (entry.target.classList.contains('hero-content')) {
+                        document.querySelectorAll('.stat-item').forEach((stat, i) => {
+                            const d = parseFloat(stat.getAttribute('data-delay') || 0);
+                            setTimeout(() => stat.classList.add('visible'), d * 1000 + 300);
+                        });
+                    }
+                    if (entry.target.id === 'experience') {
+                        entry.target.querySelectorAll('.timeline-item').forEach((item, i) => {
+                            const d = parseFloat(item.getAttribute('data-delay') || 0);
+                            setTimeout(() => item.classList.add('visible'), d * 500 + 300);
+                        });
+                    }
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
+
+        document.querySelectorAll('.section').forEach(s => observer.observe(s));
+        observer.observe(document.querySelector('.hero-content'));
+    </script>
+</body>
+</html>
+
